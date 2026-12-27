@@ -14,9 +14,6 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-TEMP = tempfile.TemporaryDirectory(prefix="te_nga_", ignore_cleanup_errors=True)          # tự xóa khi test xong
-os.environ["TE_NGA_HOME"] = TEMP.name        # phải đặt trước khi nạp app, để không đụng dữ liệu thật
-
 import cv2
 import imageio_ffmpeg
 import numpy as np
@@ -27,6 +24,8 @@ from app import camera, config as C, pipeline
 from app.main import create_app
 from tests import synth
 
+if not C.HOME.name.startswith("te_nga_test_"):
+    raise RuntimeError(f"Không chạy: test này xóa sạch videos và alerts trong {C.HOME}")       # xem tests/__init__.py
 for folder in (C.DATA, C.VIDEOS, C.ALERTS):
     folder.mkdir(parents=True, exist_ok=True)
 FPS = 25

@@ -225,9 +225,12 @@ class Camera:
             self.grabber = CameraGrabberThread(self, source, old if same else None)
             self.grabber.start()
 
-    def stop(self):
+    def stop(self, wait=0.0):
+        """`wait`: số giây tối đa đợi luồng đọc nhả webcam hoặc file ra."""
         with self._change:
-            self._stop()
+            old = self._stop()
+        if old and wait:
+            old.join(wait)
 
     def _stop(self):
         old, self.grabber = self.grabber, None

@@ -129,7 +129,7 @@ class InferenceThread(threading.Thread):
             except Exception as e:
                 self._failed(e)
         self._set_siren(False)
-        self.camera.stop()
+        self.camera.stop(wait=5.0)           # còi đã tắt; tắt máy mà chưa nhả thì lần mở sau có thể không vào được webcam, file
         self._flush_clips()
         self.recorder.close()
 
