@@ -1,0 +1,10 @@
+# torch và torchvision không nằm ở đây: scripts/setup_env.py cài trước, từ đúng kho theo card đồ họa.
+ultralytics==8.4.218
+lap==0.5.14
+opencv-python==5.1.0.95
+numpy==2.3.5
+pillow==13.0.0
+imageio-ffmpeg==0.8.2
+fastapi==0.168.4
+uvicorn==0.58.0
+websockets==17.4

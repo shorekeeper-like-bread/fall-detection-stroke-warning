@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cảnh báo té ngã</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23256b45'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body data-state="KHONG_GIAM_SAT">
+
+<dialog id="start" closedby="none" aria-labelledby="start-title">
+  <h1 id="start-title">Cảnh báo té ngã</h1>
+  <p>Bấm nút dưới đây để bật còi báo động trên trang này.</p>
+  <button id="start-button" class="big primary" autofocus>BẮT ĐẦU GIÁM SÁT</button>
+  <p class="note">Đây không phải thiết bị y tế và không chẩn đoán đột quỵ. Phần mềm có thể bỏ sót hoặc báo nhầm, nên không thay thế người trông nom.</p>
+</dialog>
+
+<div id="lost" class="strip" role="alert" hidden>MẤT KẾT NỐI VỚI CHƯƠNG TRÌNH, HIỆN KHÔNG GIÁM SÁT. Hãy bấm đúp run.bat nếu cửa sổ đen đã bị đóng. <button id="lost-quiet" hidden>Tắt còi</button></div>
+<button id="blocked" class="strip danger" hidden>Còi đang bị trình duyệt chặn, bấm vào đây để bật</button>
+<div id="disk" class="strip" role="alert" hidden>Ổ đĩa sắp đầy nên tạm ngừng lưu clip. Còi vẫn hoạt động.</div>
+
+<header>
+  <span id="state-icon" aria-hidden="true">■</span>
+  <div class="state" role="status">
+    <strong id="state-name">KHÔNG GIÁM SÁT</strong>
+    <span id="state-why">Đang kết nối với chương trình</span>
+  </div>
+  <strong id="siren-off" hidden>CÒI ĐANG TẮT</strong>
+  <dl id="facts">
+    <div><dt>Camera</dt><dd id="fact-camera">–</dd></div>
+    <div><dt>Hình mỗi giây</dt><dd id="fact-fps">–</dd></div>
+    <div><dt>Chạy bằng</dt><dd id="fact-device">–</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section id="watch" aria-label="Hình trực tiếp">
+    <div id="stage">
+      <div id="frame">
+        <img id="video" alt="Hình trực tiếp từ camera" hidden>
+        <svg id="ink" viewBox="0 0 1 1" preserveAspectRatio="none" hidden aria-hidden="true"><polygon id="shape"/></svg>
+      </div>
+      <p id="empty">Chưa có hình. Chọn camera ở mục <b>Nguồn hình</b>.</p>
+      <p id="trouble" hidden></p>
+    </div>
+    <div id="alerts" role="alert"></div>
+
+    <div id="drawing" class="card" hidden>
+      <p><b id="drawing-title"></b> <span id="drawing-help"></span></p>
+      <button id="draw-done" class="primary" disabled>Xong</button>
+      <button id="draw-undo">Bỏ góc vừa bấm</button>
+      <button id="draw-cancel">Hủy</button>
+    </div>
+
+    <div id="gait" class="card" hidden>
+      <b>Dáng đi bất thường. Kiểm tra nhanh:</b> mặt có lệch không, hai tay giơ lên có đều không, nói có rõ không. Có một dấu hiệu thì <b>gọi 115 ngay</b>.
+      <span class="note">Cầm đồ, đút tay vào túi hoặc đau khớp cũng có thể gây cảnh báo này.</span>
+    </div>
+
+    <div id="meters">
+      <div class="meter"><h3>Góc thân</h3><output id="m-theta">–</output><div class="bar"><i id="b-theta"></i></div><small>0° là đứng thẳng, 90° là nằm ngang</small></div>
+      <div class="meter"><h3>Tốc độ rơi</h3><output id="m-fall">–</output><div class="bar"><i id="b-fall"></i><u id="t-fall"></u></div><small id="s-fall">Vạch đứng là ngưỡng ngã</small></div>
+      <div class="meter"><h3>Độ lắc ngang</h3><output id="m-sway">–</output><div class="bar"><i id="b-sway"></i><u id="t-sway"></u></div><small>Chỉ đo khi đang đi. Vạch đứng là ngưỡng</small></div>
+      <div class="meter"><h3>Tốc độ xử lý</h3><output id="m-fps">–</output><div class="bar"><i id="b-fps"></i><u id="t-fps"></u></div><small id="s-fps">Hình mỗi giây, cần từ 8 trở lên</small></div>
+    </div>
+    <p id="who" class="note"></p>
+  </section>
+
+  <aside>
+    <section class="card">
+      <h2>Nguồn hình</h2>
+      <div class="tabs" role="tablist" aria-label="Loại nguồn hình">
+        <button role="tab" id="tab-url" aria-controls="pane-url" aria-selected="true">Wi-Fi</button>
+        <button role="tab" id="tab-usb" aria-controls="pane-usb" aria-selected="false" tabindex="-1">USB / Webcam</button>
+        <button role="tab" id="tab-file" aria-controls="pane-file" aria-selected="false" tabindex="-1">File video</button>
+      </div>
+      <form id="pane-url" role="tabpanel" aria-labelledby="tab-url">
+        <label for="app">App trên điện thoại</label>
+        <select id="app"><option value="8080">IP Webcam (Android)</option><option value="4747">DroidCam (Android, iPhone)</option><option value="">Khác: dán đường dẫn đầy đủ</option></select>
+        <label for="address">Địa chỉ hiện trên app</label>
+        <input id="address" required autocomplete="off" spellcheck="false" placeholder="192.168.1.5">
+        <button class="primary">Kết nối</button>
+      </form>
+      <div id="pane-usb" role="tabpanel" aria-labelledby="tab-usb" hidden>
+        <button id="scan" class="primary">Quét camera</button>
+        <p class="note">Đèn webcam sẽ sáng trong chốc lát khi quét.</p>
+        <div id="found" class="list" aria-live="polite"></div>
+      </div>
+      <div id="pane-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+        <label id="drop">Kéo thả video vào đây, hoặc bấm để chọn file<input id="file" type="file" accept=".mp4,.avi,.mov,.mkv"></label>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <div id="videos" class="list"></div>
+        <div class="row"><button id="pause" disabled>Tạm dừng</button><label class="check"><input id="loop" type="checkbox"> Tự lặp lại</label></div>
+      </div>
+      <div class="row"><button id="rotate">Xoay hình</button><button id="stop">Ngừng camera</button></div>
+      <p class="note">Người đứng mà hình nằm ngang thì bấm Xoay hình.</p>
+    </section>
+
+    <section class="card">
+      <h2>Vùng trên hình</h2>
+      <div class="row"><button id="zone-rest">Vẽ vùng giường/sofa</button><button id="zone-skip">Vẽ vùng bỏ qua</button></div>
+      <div id="zones" class="list"></div>
+    </section>
+
+    <section class="card" id="settings">
+      <h2>Cài đặt</h2>
+      <label for="v_fall">Ngưỡng tốc độ ngã <output id="o-v_fall"></output></label>
+      <input id="v_fall" type="range" min="1" max="4" step="0.1">
+      <p class="note">Kéo sang trái: nhạy hơn, nhưng ngồi xuống nhanh cũng dễ bị báo nhầm. Kéo sang phải: ít báo nhầm hơn, nhưng dễ bỏ sót.</p>
+      <label for="immobile_seconds">Nằm yên bao lâu thì hú còi <output id="o-immobile_seconds"></output></label>
+      <input id="immobile_seconds" type="range" min="1" max="15" step="0.5">
+      <p class="note">Còn cử động mà không tự đứng dậy được thì vẫn hú còi, chậm hơn một chút.</p>
+      <label for="sway_level">Độ nhạy loạng choạng <output id="o-sway_level"></output></label>
+      <input id="sway_level" type="range" min="1" max="10" step="1">
+      <p class="note">Số càng lớn thì lắc nhẹ cũng cảnh báo vàng. Cảnh báo vàng không hú còi.</p>
+      <label for="sharpness">Làm nét hình <output id="o-sharpness"></output></label>
+      <input id="sharpness" type="range" min="0" max="10" step="1">
+      <p class="note">Kéo hết sang trái là tắt. Chỉ làm rõ hình bạn đang xem, không ảnh hưởng việc phát hiện ngã.</p>
+      <label class="check"><input id="siren_on" type="checkbox" role="switch"> <b>Còi báo động</b></label>
+      <div class="row"><button id="try">Thử còi</button><button id="defaults">Khôi phục mặc định</button></div>
+    </section>
+  </aside>
+
+  <section id="log" class="card">
+    <div class="row"><h2>Nhật ký cảnh báo</h2><button id="folder">Mở thư mục lưu clip</button></div>
+    <ul id="events"></ul>
+    <p id="no-events" class="note">Chưa có cảnh báo nào.</p>
+  </section>
+</main>
+
+<footer class="note">Không phải thiết bị y tế, không chẩn đoán đột quỵ. Nghi ngờ đột quỵ hoặc chấn thương thì gọi 115. Mọi hình ảnh chỉ nằm trên máy này.</footer>
+
+<dialog id="player" closedby="any" aria-labelledby="player-title">
+  <h1 id="player-title"></h1>
+  <video id="clip" controls playsinline></video>
+  <p id="player-info"></p>
+  <button id="player-close" class="primary">Đóng</button>
+</dialog>
+<div role="region" aria-label="Thông báo">
+  <div id="toast" popover="manual"><span id="toast-text"></span> <button popovertarget="toast" popovertargetaction="hide">Đóng</button></div>
+</div>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="sharpen" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feConvolveMatrix id="kernel" order="3" kernelMatrix="0 0 0 0 1 0 0 0 0" edgeMode="duplicate" preserveAlpha="true"/></filter></svg>
+</body>
+</html>
