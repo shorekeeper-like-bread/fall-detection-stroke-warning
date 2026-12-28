@@ -20,7 +20,7 @@ The Essex false-alarm figure comes from the same videos used to fix those errors
 2. Double-click `setup.bat` once. It creates the environment and downloads the libraries and the pose models.
 3. Double-click `run.bat`. The browser opens the local page by itself.
 
-The interface and the step-by-step guide are in Vietnamese: [HUONG_DAN_NHANH.md](HUONG_DAN_NHANH.md).
+Step-by-step guide: [QUICK_START.md](QUICK_START.md). The interface is in Vietnamese, and the guide explains each label in English.
 
 ## Third-party components
 
