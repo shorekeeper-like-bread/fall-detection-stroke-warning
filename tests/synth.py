@@ -1,4 +1,4 @@
-"""Người mô phỏng: khung xương 3D cử động theo phụ lục của MASTER_PROMPT.md, chiếu qua camera, thêm nhiễu như YOLO."""
+"""Người mô phỏng: khung xương 3D cử động, chiếu qua camera, thêm nhiễu như YOLO."""
 import numpy as np
 
 from app.people import Detection

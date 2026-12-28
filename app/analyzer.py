@@ -1,4 +1,4 @@
-"""Đại lượng và máy trạng thái (mục 7 của MASTER_PROMPT.md).
+"""Đại lượng và máy trạng thái.
 
 Mã thuần: nhận (thời gian, danh sách người), trả về các lần đổi trạng thái. Test, evaluate.py và lúc giám sát thật dùng chung.
 """

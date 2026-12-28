@@ -1,4 +1,4 @@
-"""Đường dẫn, hằng số (mục 5 đến 8 của MASTER_PROMPT.md) và phần cấu hình người dùng chỉnh được."""
+"""Đường dẫn, hằng số và phần cấu hình người dùng chỉnh được."""
 import json
 import logging
 import math

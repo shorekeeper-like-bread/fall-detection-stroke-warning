@@ -25,3 +25,7 @@ The interface and the step-by-step guide are in Vietnamese: [HUONG_DAN_NHANH.md]
 ## Third-party components
 
 Uses [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), which is licensed under AGPL-3.0.
+
+## License
+
+[AGPL-3.0](LICENSE), the same license as Ultralytics YOLO, which this app is built on.
